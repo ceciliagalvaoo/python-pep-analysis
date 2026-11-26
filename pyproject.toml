@@ -1,0 +1,89 @@
+[project]
+name = "pep-analysis"
+version = "0.1.0"
+description = "Who decides? A reproducible analysis of the Python PEP process at a pinned commit of python/peps."
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Cecília Galvão" }]
+# Exact interpreter pin; uv installs this version (see .python-version).
+requires-python = "==3.14.10"
+dependencies = ["matplotlib==3.11.2"]
+
+[project.scripts]
+pep-analysis = "pep_analysis.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+[tool.uv]
+# Fail instead of silently using another interpreter.
+python-preference = "only-managed"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Temporary files stay inside the repository (output/ is git-ignored).
+addopts = "-ra --strict-markers --basetemp=output/pytest-tmp"
+markers = ["git: tests that need the pinned python/peps clone in data/peps"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["src", "tests"]
+extend-exclude = ["data", "output"]
+# Only Python sources: Ruff would otherwise also scan Markdown documents.
+include = ["*.py", "*.pyi", "pyproject.toml"]
+
+[tool.ruff.format]
+quote-style = "double"
+line-ending = "lf"
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "D",    # pydocstyle
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "S",    # flake8-bandit (security)
+    "A",    # flake8-builtins
+    "C4",   # flake8-comprehensions
+    "DTZ",  # flake8-datetimez: naive datetimes would break determinism
+    "T20",  # flake8-print: use the logger/report functions, not stray prints
+    "PT",   # flake8-pytest-style
+    "RET",  # flake8-return
+    "SIM",  # flake8-simplify
+    "PTH",  # flake8-use-pathlib
+    "ERA",  # eradicate commented-out code
+    "PL",   # pylint
+    "RUF",  # ruff-specific rules
+    "PERF", # perflint
+    "FURB", # refurb
+]
+ignore = [
+    # S603/S607: we deliberately run the external program `git` (the only declared external
+    # tool) with a fixed argument list and no shell; these rules flag every subprocess call.
+    "S603",
+    "S607",
+    # PLR2004: thresholds such as day counts and percentages are named in config.py; the
+    # remaining literals (0, 1, 100, 2 for halves) are clearer inline than as constants.
+    "PLR2004",
+    # PLR0913: analysis helpers take several explicit keyword arguments by design.
+    "PLR0913",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use bare asserts (S101), need no docstrings on every test (D) and may use magic values.
+"tests/**" = ["S101", "D100", "D103", "PLR2004"]
+# The CLI is the one place where printing to stdout is the intended interface.
+"src/pep_analysis/cli.py" = ["T201"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
