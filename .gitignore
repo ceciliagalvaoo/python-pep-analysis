@@ -1,0 +1,27 @@
+# Downloaded: the clone of python/peps that is analysed
+/data/
+
+# Generated: tables, charts, numbers.json, cleaning log, pytest temp files
+/output/
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+
+# Tool caches (matplotlib font cache goes to .cache/)
+.cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors and OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
